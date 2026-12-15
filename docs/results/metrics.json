@@ -1,0 +1,60 @@
+{
+  "dataset": "synthetic",
+  "train_size": 4193,
+  "test_size": 1049,
+  "accuracy": 0.8875,
+  "accuracy_without_duplicates": 0.8776,
+  "test_duplicates_in_train": 118,
+  "f1_macro": 0.8754,
+  "auc_macro": 0.9746,
+  "cv_5_fold_accuracy": {
+    "mean": 0.901,
+    "std": 0.0084
+  },
+  "auc_per_class": {
+    "BASE": 0.9869,
+    "CRITICAL": 0.9864,
+    "SENSITIVE": 0.9506
+  },
+  "recall_per_class": {
+    "BASE": 0.9352,
+    "CRITICAL": 0.8824,
+    "SENSITIVE": 0.8042
+  },
+  "confusion_matrix": {
+    "classes": [
+      "BASE",
+      "CRITICAL",
+      "SENSITIVE"
+    ],
+    "rows_true_cols_pred": [
+      [
+        491,
+        0,
+        34
+      ],
+      [
+        1,
+        210,
+        27
+      ],
+      [
+        35,
+        21,
+        230
+      ]
+    ]
+  },
+  "top_features": {
+    "is_critical_env": 0.5951,
+    "resource_encoded": 0.5948,
+    "is_production": 0.5086,
+    "team_encoded": 0.4886,
+    "is_critical_app": 0.4729,
+    "access_type_encoded": 0.4729,
+    "manager_approval_status_encoded": 0.3663,
+    "is_urgent": 0.3528,
+    "application_encoded": 0.299,
+    "is_personal_data": 0.2748
+  }
+}
