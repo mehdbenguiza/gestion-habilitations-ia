@@ -38,3 +38,11 @@ def test_login_unknown_user(client):
         "password": "N'importeQuoi123!"
     })
     assert response.status_code == 400
+
+
+def test_logout_after_db_reload_revokes_refresh(client, auth_headers, db):
+    db.expire_all()
+    assert client.post("/auth/refresh").status_code == 200
+    assert client.post("/auth/logout", headers=auth_headers).status_code == 200
+    assert "refresh_token" not in client.cookies
+    assert client.post("/auth/refresh").status_code == 401

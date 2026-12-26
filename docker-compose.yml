@@ -8,7 +8,6 @@
 #    Logs    → docker-compose logs -f
 # ════════════════════════════════════════════════════════════════════════════
 
-version: "3.9"
 
 services:
 
@@ -68,6 +67,8 @@ services:
       dockerfile: Dockerfile
     container_name: pfe_frontend
     image: pfe-frontend:latest
+    volumes:
+      - ./docs/demo/index.html:/usr/share/nginx/html/demo/index.html:ro
     ports:
       - "80:80"
 
@@ -78,7 +79,7 @@ services:
 
     # Vérification de santé
     healthcheck:
-      test: ["CMD", "wget", "-q", "--spider", "http://localhost:80/"]
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:80/"]
       interval: 30s
       timeout: 5s
       retries: 3

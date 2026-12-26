@@ -15,17 +15,17 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# ── Dépendances système (nécessaires pour gcc/scipy/sklearn) ─────────────
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    curl \
-    gcc \
-    g++ \
+# Les roues binaires de la pile ML nécessitent OpenMP, pas de compilateur.
+RUN apt-get update && apt-get install -y --no-install-recommends curl libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
-# ── Dépendances Python (copiées avant le code → cache Docker optimisé) ───
+# Installation CPU pour Linux x86-64, sans bibliothèques CUDA ni NCCL.
 COPY requirements.txt .
-RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir -r requirements.txt
+RUN --mount=type=cache,target=/root/.cache/pip \
+    if [ "$(uname -m)" = "x86_64" ]; then \
+        sed 's/^xgboost==/xgboost-cpu==/' requirements.txt > /tmp/runtime.txt; \
+    else cp requirements.txt /tmp/runtime.txt; fi \
+    && pip install --timeout 120 --prefer-binary -r /tmp/runtime.txt
 
 # ── Code source ──────────────────────────────────────────────────────────
 COPY . .

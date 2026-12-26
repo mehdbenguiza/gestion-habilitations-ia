@@ -691,9 +691,9 @@ export function TicketDetailPage() {
                 <div className="bg-white rounded-lg p-4 border border-purple-200">
                   <div className="text-sm text-[#64748B] mb-2 font-semibold">Probabilités détaillées</div>
                   <div className="space-y-2">
-                    <div><div className="flex justify-between text-sm"><span>Base</span><span>{probabilities.BASE}%</span></div><Progress value={probabilities.BASE} className="h-2 bg-gray-200" /></div>
-                    <div><div className="flex justify-between text-sm"><span>Sensible</span><span>{probabilities.SENSITIVE}%</span></div><Progress value={probabilities.SENSITIVE} className="h-2 bg-gray-200" /></div>
-                    <div><div className="flex justify-between text-sm"><span>Critique</span><span>{probabilities.CRITICAL}%</span></div><Progress value={probabilities.CRITICAL} className="h-2 bg-gray-200" /></div>
+                    <div><div className="flex justify-between text-sm"><span>Base</span><span>{probabilities.BASE?.toFixed(2)}%</span></div><Progress value={probabilities.BASE} className="h-2 bg-gray-200" /></div>
+                    <div><div className="flex justify-between text-sm"><span>Sensible</span><span>{probabilities.SENSITIVE?.toFixed(2)}%</span></div><Progress value={probabilities.SENSITIVE} className="h-2 bg-gray-200" /></div>
+                    <div><div className="flex justify-between text-sm"><span>Critique</span><span>{probabilities.CRITICAL?.toFixed(2)}%</span></div><Progress value={probabilities.CRITICAL} className="h-2 bg-gray-200" /></div>
                   </div>
                 </div>
               )}
@@ -865,7 +865,7 @@ export function TicketDetailPage() {
                       <div className="p-4 bg-white">
                         <p className="text-sm text-slate-600 mb-4">
                           Le modèle prédictif a analysé l'historique des requêtes similaires et a défini ce niveau de base avec une 
-                          certitude de <span className="font-bold text-slate-800">{ticket.ai_confidence}%</span>.
+                          certitude de <span className="font-bold text-slate-800">{ticket.ai_confidence?.toFixed(2)}%</span>.
                         </p>
                         
                         {ticket.classification.probabilities && Object.keys(ticket.classification.probabilities).length > 0 && (
@@ -880,10 +880,10 @@ export function TicketDetailPage() {
                                     <div className="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
                                       <div 
                                         className={`h-full rounded-full ${cls === 'CRITICAL' ? 'bg-red-400' : cls === 'SENSITIVE' ? 'bg-amber-400' : 'bg-emerald-400'}`} 
-                                        style={{ width: `${pVal * 100}%` }}
+                                        style={{ width: `${pVal}%` }}
                                       />
                                     </div>
-                                    <div className="w-12 text-right text-[10px] font-bold text-slate-500">{(pVal * 100).toFixed(1)}%</div>
+                                    <div className="w-12 text-right text-[10px] font-bold text-slate-500">{(pVal).toFixed(1)}%</div>
                                   </div>
                                 );
                               })}

@@ -188,7 +188,11 @@ def logout(
     # Calculer la durée de la session
     duration_str = "inconnue"
     if current_user.lastLogin:
-        duration = datetime.now(timezone.utc) - current_user.lastLogin
+        # Login stores UTC. SQLite and MySQL may return it without tzinfo.
+        last_login = current_user.lastLogin
+        if last_login.tzinfo is None:
+            last_login = last_login.replace(tzinfo=timezone.utc)
+        duration = datetime.now(timezone.utc) - last_login
         minutes = int(duration.total_seconds() // 60)
         hours = minutes // 60
         mins = minutes % 60
