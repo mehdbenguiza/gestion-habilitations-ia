@@ -86,3 +86,29 @@ def test_ai_classify_without_token(client):
     """La classification IA requiert une authentification."""
     response = client.post("/ai/classify", json=AI_PAYLOAD_BASE)
     assert response.status_code == 401
+
+
+def test_missing_role_still_uses_loaded_classifier(client, auth_headers):
+    from app.services.ai_service import ai_service
+
+    assert ai_service.is_loaded
+    response = client.post("/ai/classify", json=AI_PAYLOAD_CRITIQUE, headers=auth_headers)
+    assert response.status_code == 200
+    data = response.json()
+    assert data["ticket"]["role"] == "UNKNOWN"
+    assert data["ai_analysis"]["source"] == "model"
+    assert set(data["ai_analysis"]["probabilities"]) == {"BASE", "SENSITIVE", "CRITICAL"}
+
+
+def test_classification_error_is_not_a_low_risk_prediction(client, auth_headers, monkeypatch):
+    from app.services.ai_service import ai_service
+
+    def unavailable(ticket):
+        assert ticket["role"] == "RSSI"
+        return {"level": "BASE", "source": "error"}
+
+    monkeypatch.setattr(ai_service, "classify_ticket_data", unavailable)
+    response = client.post("/ai/classify", json={**AI_PAYLOAD_BASE, "role": "RSSI"},
+                           headers=auth_headers)
+    assert response.status_code == 503
+    assert "ai_analysis" not in response.json()

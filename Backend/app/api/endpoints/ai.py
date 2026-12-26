@@ -23,6 +23,11 @@ class TicketInput(BaseModel):
     environment: str
     access_type: str
     resource: str
+    # The original five-field payload remains valid. An unknown role maps to -1.
+    role: str = "UNKNOWN"
+    user_seniority: Optional[str] = None
+    request_reason: Optional[str] = None
+    manager_approval_status: Optional[str] = None
     hour: Optional[int] = None
     day_of_week: Optional[int] = None
 
@@ -37,7 +42,7 @@ async def classify_ticket(
     """
     try:
         # Convertir en dictionnaire
-        ticket_dict = ticket.model_dump()
+        ticket_dict = ticket.model_dump(exclude_none=True)
 
         # Ajouter des valeurs par défaut si manquantes
         if ticket_dict.get('hour') is None:
@@ -47,6 +52,8 @@ async def classify_ticket(
 
         # ✅ CORRECTION : La méthode correcte s'appelle classify_ticket_data (pas get_ai_recommendation)
         result = ai_service.classify_ticket_data(ticket_dict)
+        if result.get("source") == "error":
+            raise HTTPException(status_code=503, detail="Classification indisponible")
 
         return {
             "status": "success",
@@ -54,8 +61,10 @@ async def classify_ticket(
             "ai_analysis": result
         }
 
+    except HTTPException:
+        raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Erreur de classification") from e
 
 
 @router.get("/health")
