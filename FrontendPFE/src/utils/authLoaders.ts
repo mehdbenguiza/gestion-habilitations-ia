@@ -1,3 +1,4 @@
+import { API_BASE } from '../apiBase';
 import { redirect } from 'react-router-dom';
 
 export async function requireSuperAdminLoader() {
@@ -8,7 +9,7 @@ export async function requireSuperAdminLoader() {
   }
 
   try {
-    const response = await fetch('http://127.0.0.1:8000/users/me', {
+    const response = await fetch(`${API_BASE}/users/me`, {
       headers: {
         'Authorization': `Bearer ${token}`,
         'Content-Type': 'application/json'
@@ -45,7 +46,7 @@ export async function requireAuthLoader() {
   }
 
   try {
-    const response = await fetch('http://127.0.0.1:8000/users/me', {
+    const response = await fetch(`${API_BASE}/users/me`, {
       headers: {
         'Authorization': `Bearer ${token}`,
         'Content-Type': 'application/json'

@@ -1,3 +1,4 @@
+import { API_BASE } from '../../apiBase';
 import { useState, useEffect } from 'react';
 import { 
   Key, ShieldCheck, ShieldAlert, Lock, User, 
@@ -44,7 +45,7 @@ export function HabilitationsPage() {
   const fetchProfiles = async () => {
     setLoading(true);
     try {
-      let url = 'http://127.0.0.1:8000/profiles?limit=500';
+      let url = `${API_BASE}/profiles?limit=500`;
       if (filterStatus !== 'ALL') {
         url += `&status=${filterStatus}`;
       }
@@ -75,7 +76,7 @@ export function HabilitationsPage() {
     setActionLoading(true);
     try {
       const response = await fetch(
-        `http://127.0.0.1:8000/profiles/${profileToRevoke.id}/revoke?reason=${encodeURIComponent(revokeReason)}`, 
+        `${API_BASE}/profiles/${profileToRevoke.id}/revoke?reason=${encodeURIComponent(revokeReason)}`,
         {
           method: 'POST',
           headers: { 'Authorization': `Bearer ${token}` }
@@ -106,7 +107,7 @@ export function HabilitationsPage() {
       if (!confirm(`Voulez-vous réactiver le compte ${p.account_name} ?`)) return;
       setActionLoading(true);
       try {
-        const res = await fetch(`http://127.0.0.1:8000/profiles/${p.id}/reactivate`, {
+        const res = await fetch(`${API_BASE}/profiles/${p.id}/reactivate`, {
           method: 'POST',
           headers: { 'Authorization': `Bearer ${token}` }
         });

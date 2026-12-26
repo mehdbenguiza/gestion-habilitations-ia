@@ -1,3 +1,4 @@
+import { API_BASE } from '../../apiBase';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
@@ -166,10 +167,10 @@ export function SupervisionPage() {
     if (!token) return;
     setLoadingSupervision(true);
     try {
-      const metricsRes = await fetch('http://127.0.0.1:8000/ai/metrics?v=2', {
+      const metricsRes = await fetch(`${API_BASE}/ai/metrics?v=2`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
-      const decisionsRes = await fetch('http://127.0.0.1:8000/ai/decisions?v=2', {
+      const decisionsRes = await fetch(`${API_BASE}/ai/decisions?v=2`, {
            headers: { 'Authorization': `Bearer ${token}` }
       });
       
@@ -191,7 +192,7 @@ export function SupervisionPage() {
     if (!token) return;
     setLoadingRules(true);
     try {
-      const res = await fetch('http://127.0.0.1:8000/automation-rules', {
+      const res = await fetch(`${API_BASE}/automation-rules`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (res.ok) {
@@ -209,7 +210,7 @@ export function SupervisionPage() {
     const token = localStorage.getItem('token');
     if (!token) return;
     try {
-      const res = await fetch('http://127.0.0.1:8000/ai/anomalies', {
+      const res = await fetch(`${API_BASE}/ai/anomalies`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (res.ok) {
@@ -240,7 +241,7 @@ export function SupervisionPage() {
   const handleAddRule = async (rule: AutomationRule) => {
     const token = localStorage.getItem('token');
     try {
-      const res = await fetch('http://127.0.0.1:8000/automation-rules', {
+      const res = await fetch(`${API_BASE}/automation-rules`, {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',
@@ -266,7 +267,7 @@ export function SupervisionPage() {
   const handleUpdateRule = async (updatedRule: AutomationRule) => {
     const token = localStorage.getItem('token');
     try {
-      const res = await fetch(`http://127.0.0.1:8000/automation-rules/${updatedRule.id}`, {
+      const res = await fetch(`${API_BASE}/automation-rules/${updatedRule.id}`, {
         method: 'PUT',
         headers: { 
           'Content-Type': 'application/json',
@@ -289,7 +290,7 @@ export function SupervisionPage() {
     if (window.confirm('Êtes-vous sûr de vouloir supprimer cette règle ?')) {
       const token = localStorage.getItem('token');
       try {
-        const res = await fetch(`http://127.0.0.1:8000/automation-rules/${ruleId}`, {
+        const res = await fetch(`${API_BASE}/automation-rules/${ruleId}`, {
           method: 'DELETE',
           headers: { 'Authorization': `Bearer ${token}` }
         });
@@ -307,7 +308,7 @@ export function SupervisionPage() {
     const token = localStorage.getItem('token');
     let success = false;
     try {
-      const res = await fetch(`http://127.0.0.1:8000/ai/anomalies/${id}/resolve?action=VALIDATED`, {
+      const res = await fetch(`${API_BASE}/ai/anomalies/${id}/resolve?action=VALIDATED`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -329,7 +330,7 @@ export function SupervisionPage() {
     const token = localStorage.getItem('token');
     let success = false;
     try {
-      const res = await fetch(`http://127.0.0.1:8000/ai/anomalies/${id}/resolve?action=IGNORED`, {
+      const res = await fetch(`${API_BASE}/ai/anomalies/${id}/resolve?action=IGNORED`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}` }
       });

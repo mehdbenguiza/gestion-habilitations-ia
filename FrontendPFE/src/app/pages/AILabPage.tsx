@@ -1,3 +1,4 @@
+import { API_BASE } from '../../apiBase';
 import { useState, useEffect, useCallback } from 'react';
 import {
   FlaskConical, Zap, BarChart3, RefreshCw, ThumbsUp, ThumbsDown,
@@ -7,7 +8,7 @@ import {
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend, LineChart, Line, XAxis, YAxis, CartesianGrid } from 'recharts';
 import { Badge } from '../components/ui/badge';
 
-const API = 'http://127.0.0.1:8000';
+const API = API_BASE;
 
 interface GeneratedTicket {
   id: number;

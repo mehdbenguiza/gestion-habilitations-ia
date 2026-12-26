@@ -1,3 +1,4 @@
+import { API_BASE } from '../../apiBase';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Send, AlertTriangle, CheckCircle, Clock } from 'lucide-react';
@@ -43,7 +44,7 @@ export function EmployeePortalPage() {
 
   const fetchOptions = async () => {
     try {
-      const response = await fetch('http://127.0.0.1:8000/portal/options');
+      const response = await fetch(`${API_BASE}/portal/options`);
       if (response.ok) {
         const data = await response.json();
         setOptions(data);
@@ -71,7 +72,7 @@ export function EmployeePortalPage() {
   const fetchEmployees = async () => {
     setLoading(true);
     try {
-      const response = await fetch('http://127.0.0.1:8000/portal/employees');
+      const response = await fetch(`${API_BASE}/portal/employees`);
       if (response.ok) {
         const data = await response.json();
         setEmployees(data);
@@ -89,7 +90,7 @@ export function EmployeePortalPage() {
 
     setSubmitting(true);
     try {
-      const response = await fetch('http://127.0.0.1:8000/portal/submit', {
+      const response = await fetch(`${API_BASE}/portal/submit`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

@@ -1,3 +1,4 @@
+import { API_BASE } from '../../apiBase';
 import { ReactNode, useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 
@@ -20,7 +21,7 @@ export const SuperAdminRoute = ({ children }: SuperAdminRouteProps) => {
       }
 
       try {
-        const response = await fetch('http://127.0.0.1:8000/users/me', {
+        const response = await fetch(`${API_BASE}/users/me`, {
           headers: {
             'Authorization': `Bearer ${token}`,
             'Content-Type': 'application/json'

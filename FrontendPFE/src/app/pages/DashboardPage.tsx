@@ -1,3 +1,4 @@
+import { API_BASE } from '../../apiBase';
 import { useState, useEffect } from 'react';
 import { LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import * as LucideIcons from 'lucide-react';
@@ -191,7 +192,7 @@ export function DashboardPage() {
   const fetchStats = async () => {
     if (!token) return;
     try {
-      const response = await fetch('http://127.0.0.1:8000/tickets?v=2', {
+      const response = await fetch(`${API_BASE}/tickets?v=2`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (response.ok) {
@@ -253,7 +254,7 @@ export function DashboardPage() {
   const generateTestTicket = async () => {
     setGenerating(true);
     try {
-      const response = await fetch('http://127.0.0.1:8000/tickets/simulate/create?v=2', {
+      const response = await fetch(`${API_BASE}/tickets/simulate/create?v=2`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
       });

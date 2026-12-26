@@ -1,3 +1,4 @@
+import { API_BASE } from '../../apiBase';
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -25,7 +26,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const logout = async () => {
     try {
       if (token) {
-        await fetch('http://127.0.0.1:8000/auth/logout', {
+        await fetch(`${API_BASE}/auth/logout`, {
           method: 'POST',
           headers: {
             'Authorization': `Bearer ${token}`,
@@ -46,7 +47,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   // Charger les infos utilisateur si token présent
   useEffect(() => {
     if (token) {
-      fetch('http://127.0.0.1:8000/users/me', {
+      fetch(`${API_BASE}/users/me`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }

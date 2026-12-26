@@ -1,3 +1,4 @@
+import { API_BASE } from '../../apiBase';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, Download, Eye, RefreshCw, XCircle, Brain, ThumbsUp, ChevronLeft, ChevronRight, AlertTriangle } from 'lucide-react';
@@ -49,7 +50,7 @@ export function TicketsPage() {
   const fetchUserInfo = async () => {
     if (!token) return;
     try {
-      const response = await fetch('http://127.0.0.1:8000/users/me', {
+      const response = await fetch(`${API_BASE}/users/me`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (response.ok) {
@@ -69,7 +70,7 @@ export function TicketsPage() {
     }
 
     try {
-      const response = await fetch('http://127.0.0.1:8000/tickets?v=2', {
+      const response = await fetch(`${API_BASE}/tickets?v=2`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
@@ -147,7 +148,7 @@ export function TicketsPage() {
   const handleLike = async (ticketId: number) => {
     if (likedTickets.includes(ticketId)) return; // Already liked
     try {
-      const response = await fetch(`http://127.0.0.1:8000/feedback/${ticketId}`, {
+      const response = await fetch(`${API_BASE}/feedback/${ticketId}`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ 
@@ -206,7 +207,7 @@ export function TicketsPage() {
   const syncTickets = async () => {
     setLoading(true);
     try {
-      const response = await fetch('http://127.0.0.1:8000/tickets/sync?v=2', {
+      const response = await fetch(`${API_BASE}/tickets/sync?v=2`, {
         headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
       });
       if (!response.ok) throw new Error('Erreur lors de la synchronisation');
@@ -220,7 +221,7 @@ export function TicketsPage() {
 
   const createTestTicket = async () => {
     try {
-      const response = await fetch('http://127.0.0.1:8000/tickets/simulate/create?v=2', {
+      const response = await fetch(`${API_BASE}/tickets/simulate/create?v=2`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
       });

@@ -55,7 +55,15 @@ jobs:
         working-directory: FrontendPFE
         run: npm run build
         env:
-          VITE_API_URL: http://localhost:8000
+          VITE_API_URL: /api
+
+      - name: Vérifier les URL du bundle
+        working-directory: FrontendPFE
+        run: |
+          if grep -El 'https?://(localhost|127[.]0[.]0[.]1):8000' dist/assets/*.js; then
+            echo "Adresse de développement détectée dans le bundle."
+            exit 1
+          fi
 
       - name: 📊 Afficher la taille du bundle
         working-directory: FrontendPFE
@@ -91,7 +99,7 @@ jobs:
             --tag pfe-frontend:latest \
             --label "git-commit=${{ github.sha }}" \
             --label "build-date=$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-            --build-arg VITE_API_URL=http://localhost:8000 \
+            --build-arg VITE_API_URL=/api \
             ./FrontendPFE
 
       - name: 🏥 Vérifier que Nginx démarre correctement

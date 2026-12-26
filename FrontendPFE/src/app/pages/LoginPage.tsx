@@ -1,3 +1,4 @@
+import { API_BASE } from '../../apiBase';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
@@ -22,7 +23,7 @@ export function LoginPage() {
       const hasPersistentSession = localStorage.getItem('persistent_session') === 'true';
       if (hasPersistentSession) {
         try {
-          const response = await fetch('http://127.0.0.1:8000/auth/refresh', {
+          const response = await fetch(`${API_BASE}/auth/refresh`, {
             method: 'POST',
             credentials: 'include',
             headers: { 'Content-Type': 'application/json' }
@@ -58,7 +59,7 @@ export function LoginPage() {
     setError('');
 
     try {
-      const response = await fetch('http://127.0.0.1:8000/auth/login', {
+      const response = await fetch(`${API_BASE}/auth/login`, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },

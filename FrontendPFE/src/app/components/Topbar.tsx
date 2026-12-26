@@ -1,3 +1,4 @@
+import { API_BASE } from '../../apiBase';
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from "react-router-dom";
 import { Search, Bell, User, LogOut, ChevronDown, AlertCircle } from 'lucide-react';
@@ -50,7 +51,7 @@ export function Topbar() {
     }
 
     // Fetch user info
-    fetch('http://127.0.0.1:8000/users/me', {
+    fetch(`${API_BASE}/users/me`, {
       method: 'GET',
       headers: {
         'Authorization': `Bearer ${token}`,
@@ -74,7 +75,7 @@ export function Topbar() {
 
     // Fetch notifications
     const fetchNotifications = () => {
-      fetch('http://127.0.0.1:8000/notifications/', {
+      fetch(`${API_BASE}/notifications/`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -112,7 +113,7 @@ export function Topbar() {
     const token = localStorage.getItem('token');
     if (!token) return;
 
-    fetch(`http://127.0.0.1:8000/notifications/${notif.id}/read`, {
+    fetch(`${API_BASE}/notifications/${notif.id}/read`, {
       method: 'PUT',
       headers: {
         'Authorization': `Bearer ${token}`,
@@ -129,7 +130,7 @@ export function Topbar() {
     const token = localStorage.getItem('token');
     if (!token) return;
 
-    fetch('http://127.0.0.1:8000/notifications/read-all', {
+    fetch(`${API_BASE}/notifications/read-all`, {
       method: 'PUT',
       headers: {
         'Authorization': `Bearer ${token}`,
@@ -257,7 +258,7 @@ export function Topbar() {
               </div>
               {profileImage ? (
                 <img 
-                  src={`http://127.0.0.1:8000${profileImage}`} 
+                  src={`${API_BASE}${profileImage}`}
                   alt="Profile" 
                   className="w-10 h-10 rounded-full object-cover border border-gray-200"
                 />
@@ -288,7 +289,7 @@ export function Topbar() {
                     const token = localStorage.getItem('token');
                     if (token) {
                       try {
-                        await fetch('http://127.0.0.1:8000/auth/logout', {
+                        await fetch(`${API_BASE}/auth/logout`, {
                           method: 'POST',
                           headers: { 'Authorization': `Bearer ${token}` }
                         });

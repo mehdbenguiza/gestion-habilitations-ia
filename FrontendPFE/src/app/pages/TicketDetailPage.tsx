@@ -1,3 +1,4 @@
+import { API_BASE } from '../../apiBase';
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { 
@@ -122,7 +123,7 @@ export function TicketDetailPage() {
   const fetchUserInfo = async () => {
     if (!token) return;
     try {
-      const response = await fetch('http://127.0.0.1:8000/users/me', {
+      const response = await fetch(`${API_BASE}/users/me`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (response.ok) {
@@ -142,7 +143,7 @@ export function TicketDetailPage() {
     }
 
     try {
-      const response = await fetch(`http://127.0.0.1:8000/tickets/${id}`, {
+      const response = await fetch(`${API_BASE}/tickets/${id}`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
@@ -160,7 +161,7 @@ export function TicketDetailPage() {
       // Si le ticket est approuvé, on va chercher l'habilitation correspondante
       if (data.status === 'APPROVED') {
         try {
-          const pRes = await fetch(`http://127.0.0.1:8000/profiles?limit=500`, {
+          const pRes = await fetch(`${API_BASE}/profiles?limit=500`, {
             headers: { 'Authorization': `Bearer ${token}` }
           });
           if (pRes.ok) {
@@ -222,7 +223,7 @@ export function TicketDetailPage() {
   const fetchExistingFeedback = async () => {
     if (!token || !id) return;
     try {
-      const r = await fetch(`http://127.0.0.1:8000/feedback/${id}`, {
+      const r = await fetch(`${API_BASE}/feedback/${id}`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (r.ok) {
@@ -240,7 +241,7 @@ export function TicketDetailPage() {
     if (!ticket) return;
     setFeedbackLoading(true);
     try {
-      const r = await fetch(`http://127.0.0.1:8000/feedback/${ticket.id}`, {
+      const r = await fetch(`${API_BASE}/feedback/${ticket.id}`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -266,7 +267,7 @@ export function TicketDetailPage() {
     if (feedbackVote === 'dislike' && !correctedLevel) return;
     setFeedbackLoading(true);
     try {
-      const r = await fetch(`http://127.0.0.1:8000/feedback/${ticket.id}`, {
+      const r = await fetch(`${API_BASE}/feedback/${ticket.id}`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -307,7 +308,7 @@ export function TicketDetailPage() {
     if (!ticket || !canActOnTicket()) return;
     setActionLoading(true);
     try {
-      const response = await fetch(`http://127.0.0.1:8000/tickets/${ticket.id}/approve`, {
+      const response = await fetch(`${API_BASE}/tickets/${ticket.id}/approve`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ resolution: 'Demande approuvée' })
@@ -316,7 +317,7 @@ export function TicketDetailPage() {
       // V3.0 : Si le backend réclame le MFA (428 Precondition Required)
       if (response.status === 428) {
         // Demander automatiquement la génération du code
-        const reqMfa = await fetch(`http://127.0.0.1:8000/tickets/${ticket.id}/request-mfa`, {
+        const reqMfa = await fetch(`${API_BASE}/tickets/${ticket.id}/request-mfa`, {
           method: 'POST',
           headers: { 'Authorization': `Bearer ${token}` }
         });
@@ -347,7 +348,7 @@ export function TicketDetailPage() {
     if (!ticket || mfaCooldown > 0) return;
     setMfaErrorMsg('');
     try {
-      const response = await fetch(`http://127.0.0.1:8000/tickets/${ticket.id}/request-mfa`, {
+      const response = await fetch(`${API_BASE}/tickets/${ticket.id}/request-mfa`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -368,7 +369,7 @@ export function TicketDetailPage() {
     setMfaLoading(true);
     setMfaErrorMsg('');
     try {
-      const response = await fetch(`http://127.0.0.1:8000/tickets/${ticket.id}/approve`, {
+      const response = await fetch(`${API_BASE}/tickets/${ticket.id}/approve`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ resolution: 'Demande approuvée après validation MFA', mfa_code: mfaCode })
@@ -392,7 +393,7 @@ export function TicketDetailPage() {
     if (!ticket || !canActOnTicket() || !rejectReason.trim()) return;
     setActionLoading(true);
     try {
-      const response = await fetch(`http://127.0.0.1:8000/tickets/${ticket.id}/reject?reason=${encodeURIComponent(rejectReason)}`, {
+      const response = await fetch(`${API_BASE}/tickets/${ticket.id}/reject?reason=${encodeURIComponent(rejectReason)}`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
       });
@@ -410,7 +411,7 @@ export function TicketDetailPage() {
     if (!ticket || !canActOnTicket()) return;
     setActionLoading(true);
     try {
-      const response = await fetch(`http://127.0.0.1:8000/tickets/${ticket.id}/escalate?escalate_to=SUPER_ADMIN`, {
+      const response = await fetch(`${API_BASE}/tickets/${ticket.id}/escalate?escalate_to=SUPER_ADMIN`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
       });

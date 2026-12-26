@@ -1,3 +1,4 @@
+import { API_BASE } from '../../apiBase';
 import { useState, useEffect } from 'react';
 import { User, Mail, Shield, Calendar, Clock, Lock, Eye, EyeOff, Save, X, History } from 'lucide-react';
 import { Badge } from '../components/ui/badge';
@@ -111,7 +112,7 @@ export function ProfilePage() {
 
       try {
         // Fetch user profile
-        const profileResponse = await fetch('http://127.0.0.1:8000/users/me', {
+        const profileResponse = await fetch(`${API_BASE}/users/me`, {
           method: 'GET',
           headers: {
             'Authorization': `Bearer ${token}`,
@@ -148,7 +149,7 @@ export function ProfilePage() {
         });
 
         // Fetch login history
-        const historyResponse = await fetch('http://127.0.0.1:8000/users/login-history?limit=10', {
+        const historyResponse = await fetch(`${API_BASE}/users/login-history?limit=10`, {
           method: 'GET',
           headers: {
             'Authorization': `Bearer ${token}`,
@@ -191,7 +192,7 @@ export function ProfilePage() {
     const token = localStorage.getItem('token');
     
     try {
-      const response = await fetch('http://127.0.0.1:8000/users/profile', {
+      const response = await fetch(`${API_BASE}/users/profile`, {
         method: 'PUT',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -248,7 +249,7 @@ export function ProfilePage() {
     const token = localStorage.getItem('token');
     
     try {
-      const response = await fetch('http://127.0.0.1:8000/users/change-password', {
+      const response = await fetch(`${API_BASE}/users/change-password`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -314,7 +315,7 @@ export function ProfilePage() {
 
     try {
       setLoading(true);
-      const res = await fetch('http://127.0.0.1:8000/users/upload-profile-image', {
+      const res = await fetch(`${API_BASE}/users/upload-profile-image`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`
@@ -388,7 +389,7 @@ export function ProfilePage() {
                 <div className="relative group cursor-pointer inline-block">
                   {userData.profile_image ? (
                     <img 
-                      src={`http://127.0.0.1:8000${userData.profile_image}`} 
+                      src={`${API_BASE}${userData.profile_image}`}
                       alt="Profile" 
                       className="w-16 h-16 rounded-full object-cover border-2 border-gray-200"
                     />

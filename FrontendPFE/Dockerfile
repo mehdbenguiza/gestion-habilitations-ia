@@ -23,7 +23,7 @@ RUN npm ci
 COPY . .
 
 # Variables d'environnement pour Vite (build time)
-ENV VITE_API_URL=http://localhost:8000
+ARG VITE_API_URL=/api
 
 # Construire le bundle de production optimisé
 RUN npm run build

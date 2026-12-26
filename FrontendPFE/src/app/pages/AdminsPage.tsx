@@ -1,3 +1,4 @@
+import { API_BASE } from '../../apiBase';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Users, UserPlus, Shield, Clock, Mail, Eye, EyeOff, Edit, AlertCircle, RefreshCw } from 'lucide-react';
@@ -44,7 +45,7 @@ export function AdminsPage() {
     }
 
     try {
-      const response = await fetch('http://127.0.0.1:8000/users/admins', {
+      const response = await fetch(`${API_BASE}/users/admins`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
@@ -77,7 +78,7 @@ export function AdminsPage() {
     setError('');
 
     try {
-      const response = await fetch('http://127.0.0.1:8000/auth/register', {
+      const response = await fetch(`${API_BASE}/auth/register`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -124,7 +125,7 @@ export function AdminsPage() {
     setError('');
 
     try {
-      const response = await fetch(`http://127.0.0.1:8000/users/admins/${selectedAdmin?.id}`, {
+      const response = await fetch(`${API_BASE}/users/admins/${selectedAdmin?.id}`, {
         method: 'PUT',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -161,7 +162,7 @@ export function AdminsPage() {
     if (!confirmAction) return;
 
     try {
-      const response = await fetch(`http://127.0.0.1:8000/users/admins/${confirmAction.admin.id}/status`, {
+      const response = await fetch(`${API_BASE}/users/admins/${confirmAction.admin.id}/status`, {
         method: 'PATCH',
         headers: {
           'Authorization': `Bearer ${token}`,

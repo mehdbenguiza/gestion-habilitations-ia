@@ -1,3 +1,4 @@
+import { API_BASE } from '../../apiBase';
 import { useState, useEffect } from 'react';
 import { 
   ScrollText, Download, Search, Filter, FileJson, CheckCircle, XCircle,
@@ -59,7 +60,7 @@ export function AuditLogsPage() {
     try {
       setLoading(true);
       const token = localStorage.getItem('token');
-      const response = await fetch('http://127.0.0.1:8000/audit/', {
+      const response = await fetch(`${API_BASE}/audit/`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }

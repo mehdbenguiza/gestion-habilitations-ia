@@ -1,3 +1,4 @@
+import { API_BASE } from '../../apiBase';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Mail, ArrowLeft, Key, CheckCircle, AlertCircle, Lock, RefreshCw, Eye, EyeOff } from 'lucide-react';
@@ -62,7 +63,7 @@ export function ForgotPasswordPage() {
     setIsLoading(true);
 
     try {
-      const response = await fetch('http://127.0.0.1:8000/auth/forgot-password/request', {
+      const response = await fetch(`${API_BASE}/auth/forgot-password/request`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -121,7 +122,7 @@ export function ForgotPasswordPage() {
     }
 
     try {
-      const response = await fetch('http://127.0.0.1:8000/auth/forgot-password/verify', {
+      const response = await fetch(`${API_BASE}/auth/forgot-password/verify`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -163,7 +164,7 @@ export function ForgotPasswordPage() {
     setIsLoading(true);
 
     try {
-      const response = await fetch('http://127.0.0.1:8000/auth/forgot-password/resend', {
+      const response = await fetch(`${API_BASE}/auth/forgot-password/resend`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -208,7 +209,7 @@ export function ForgotPasswordPage() {
     setIsLoading(true);
 
     try {
-      const response = await fetch('http://127.0.0.1:8000/auth/forgot-password/reset', {
+      const response = await fetch(`${API_BASE}/auth/forgot-password/reset`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

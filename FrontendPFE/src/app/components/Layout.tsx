@@ -1,3 +1,4 @@
+import { API_BASE } from '../../apiBase';
 import { Outlet, useNavigate } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
@@ -13,7 +14,7 @@ export function Layout() {
     try {
       const token = localStorage.getItem('token');
       if (token) {
-        await fetch('http://127.0.0.1:8000/auth/logout', {
+        await fetch(`${API_BASE}/auth/logout`, {
           method: 'POST',
           headers: {
             'Authorization': `Bearer ${token}`,
