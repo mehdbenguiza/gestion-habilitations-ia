@@ -20,13 +20,15 @@ Le MLP qui fusionne les signaux est distinct du MLP de comparaison. Le contrôle
 
 ## Contrôles réalisés
 
-- Python 3.12, dépendances du dépôt, SQLite isolée. 20 tests réussis, dont deux tests de séparation. Les avertissements de dépréciation restent à traiter.
-- Compilation Vite réussie. Les 65 références locales de 18 fichiers passent par un point de configuration partagé. Le JavaScript de production ne contient plus d’adresse locale de l’API. Le bundle dépasse encore 500 ko avant compression.
-- Démo hors ligne limitée à quatre exemples sélectionnés pour illustrer les trois classes et une erreur. Les contributions locales SHAP portent sur le score brut de la classe prédite. Vérification logique des douze choix et de la réinitialisation sous Node, sans contrôle visuel du navigateur.
+- 23 tests backend réussis sous Python 3.12 en local et sous Python 3.11 dans un conteneur sans accès réseau. Les poids de classification ont été chargés dans les deux cas.
+- Docker Compose, Nginx et FastAPI sur Linux x86-64. Les deux conteneurs sont passés à l’état sain. Vérification de la disponibilité du modèle via le proxy, puis prédiction authentifiée sans rôle explicite. La réponse indique bien une prédiction du modèle.
+- Chrome sans fenêtre, 15 demandes simulées, cinq profils fictifs, volumes dédiés et ports limités à la machine locale. Connexion, renouvellement de session, tableau de bord, laboratoire IA, fiche de demande, déconnexion et refus du renouvellement après déconnexion. Compte temporaire désactivé après les tests.
+- Démo HTML servie par Nginx sur `/demo/`. Vérification du classement, de la correction et de la réinitialisation. Les quatre demandes précalculées illustrent les trois classes et une erreur.
+- Les builds de production utilisent le proxy `/api`. Le bundle React dépasse encore 500 ko avant compression.
 
 ## Avant de publier une application interactive
 
-1. Tester le proxy Nginx avec le moteur Docker actif, notamment la connexion, les redirections et les images. Le moteur Docker n’était pas accessible pendant cette passe.
+1. Vérifier les versions des modèles. Le chargement d’Isolation Forest produit un avertissement de compatibilité entre scikit-learn 1.6.1 et 1.8.0. Réentraîner et valider les artefacts dans un environnement commun avant publication. Le succès des tests ne garantit pas l’équivalence des scores d’anomalie.
 2. Utiliser des comptes et des volumes dédiés. Désactiver les envois de courriels, les intégrations réelles et la persistance des corrections dans les modèles. Le montage actuel des modèles permet des écritures.
 3. Exiger une configuration de production explicite, vérifier les autorisations de diffusion et retirer toute identité bancaire non autorisée.
 4. Aligner séparément les scripts d’entraînement et de réentraînement sur le protocole d’évaluation avant de produire de nouveaux poids. Les métriques du README proviennent des scripts d’évaluation.

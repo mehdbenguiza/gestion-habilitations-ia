@@ -7,9 +7,29 @@ Application web qui classe les demandes d'accès informatique d'une banque selon
 
 > **In English:** a full-stack app (FastAPI, React) that scores IT access requests with XGBoost, flags unusual behaviour with Isolation Forest and explains each decision with SHAP. All data is synthetic.
 
+## Application sous Docker
+
+**Exemple de revue manuelle.** Le modèle attribue 53,30 % à la classe sensible et 45,31 % à la classe de base. Les règles métier indiquent un risque de base. L’interface signale le désaccord au réviseur et conserve la trace de la décision.
+
+[![Demande synthétique, prédiction et historique du traitement](docs/screenshots/ticket.png)](docs/screenshots/ticket.png)
+
+<details>
+<summary>Voir le tableau de bord des 15 demandes simulées</summary>
+
+![Tableau de bord React sur une base de test isolée](docs/screenshots/dashboard.png)
+
+</details>
+
+Captures réalisées sur une instance locale en mode test. Les profils et les demandes sont fictifs. Les pourcentages d’une demande décrivent la sortie du modèle, pas sa performance globale.
+
 ## Démonstration hors ligne
 
 [Télécharger la démo HTML](docs/demo/index.html?raw=1) et ouvrir le fichier dans un navigateur. Classez quatre demandes et comparez vos décisions aux étiquettes synthétiques. Le quatrième cas montre une erreur du modèle. Les prédictions et les explications SHAP sont précalculées. Aucun compte, serveur ou accès à la banque n’est nécessaire.
+
+| 01 · Comprendre la prédiction | 04 · Repérer une erreur |
+| --- | --- |
+| [![Demande critique et quatre contributions SHAP](docs/screenshots/revue.png)](docs/screenshots/revue.png) | [![Le réviseur identifie une demande critique classée sensible](docs/screenshots/correction.png)](docs/screenshots/correction.png) |
+| Le modèle classe la demande en production comme critique. La contribution SHAP la plus forte vient de l’environnement de production. | Le modèle attribue 84,8 % à la classe sensible. La référence synthétique est critique. La revue humaine permet de signaler cet écart. |
 
 ## Ce que fait l'application
 
@@ -86,7 +106,7 @@ python -m scripts.export_demo
 | IA | XGBoost, scikit-learn (Isolation Forest, MLP), SHAP, pandas |
 | Backend | Python 3.11, FastAPI, SQLAlchemy, Pydantic, MySQL ou SQLite |
 | Frontend | React 18, TypeScript, Vite, Tailwind CSS, MUI, Recharts |
-| Qualité | Pytest (18 tests), flake8, Bandit, Locust |
+| Qualité | Pytest (23 tests), flake8, Bandit, Locust |
 | DevOps | Docker, Docker Compose, GitHub Actions |
 
 ## Lancer le projet
@@ -96,17 +116,21 @@ Le frontend utilise `http://127.0.0.1:8000` en développement et le proxy Nginx 
 ### Avec Docker
 
 ```bash
-git clone https://github.com/mehdbenguiza/gestion-habilitations-ia.git
+git clone -b audit/demo-readiness https://github.com/mehdbenguiza/gestion-habilitations-ia.git
 cd gestion-habilitations-ia
 cp .env.example .env        # puis remplir les valeurs
-docker compose up --build
+docker compose up -d --build --wait
 ```
 
 | Service | Adresse |
 |---|---|
-| Interface | http://localhost |
+| Démo précalculée sans connexion | http://localhost/demo/ |
+| Interface React | http://localhost |
+| Disponibilité du modèle via Nginx | http://localhost/api/ai/health |
 | API | http://localhost:8000 |
 | Documentation de l'API | http://localhost:8000/docs |
+
+Le conteneur backend utilise SQLite par défaut. Vérifiez que `/api/ai/health` renvoie `ready` avant de tester le modèle. La route `/api/health` contrôle seulement la disponibilité de FastAPI. La démo HTML reste indépendante de l’API. Les soumissions de tickets simulés sont réservées aux environnements de test et de développement.
 
 ### En local
 
