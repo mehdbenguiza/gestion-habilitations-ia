@@ -7,6 +7,8 @@ Application web qui classe les demandes d'accès informatique d'une banque selon
 
 > **In English:** a full-stack app (FastAPI, React) that scores IT access requests with XGBoost, flags unusual behaviour with Isolation Forest and explains each decision with SHAP. All data is synthetic.
 
+**[Essayer AccessGuard en ligne](https://mehdbenguiza.github.io/gestion-habilitations-ia/demo/)** · Quatre demandes synthétiques avec explications SHAP, sans installation ni compte.
+
 ## Application sous Docker
 
 **Exemple de revue manuelle.** Le modèle attribue 53,30 % à la classe sensible et 45,31 % à la classe de base. Les règles métier indiquent un risque de base. L’interface signale le désaccord au réviseur et conserve la trace de la décision.
