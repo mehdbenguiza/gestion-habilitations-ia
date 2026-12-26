@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AccessGuard · Revue des accès | Mehdi Benguiza</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#162f44;font:16px/1.5 system-ui,sans-serif}
+main,header div{max-width:1090px;margin:auto;padding:0 24px}header{background:#102c40;color:white}header div,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header div{padding-block:19px}header span{color:#a9e3d9;font-size:14px}h1{font-size:clamp(26px,4vw,38px);letter-spacing:-1px;line-height:1.15;margin:32px 0 6px}p{margin:0 0 18px;color:#476174}h2{font-size:20px;margin:0 0 15px}
+nav,.actions{display:flex;gap:9px;flex-wrap:wrap}button{cursor:pointer;border:1px solid #bfced9;color:#17344a;background:white;border-radius:8px;font:600 15px system-ui;padding:11px 15px}button:hover{border-color:#007664}button[aria-pressed=true]{background:#006c60;color:white;border-color:#006c60}button:focus-visible{outline:3px solid #2284d4;outline-offset:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}article{border:1px solid #dae3e9;border-radius:15px;background:white;padding:23px;min-width:0}dl{margin:0}dl div{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #edf0f4;padding:7px 0;font-size:14px}dt{color:#516a7b}dd{margin:0;text-align:right;font-weight:600;max-width:63%;overflow-wrap:anywhere}small,footer{color:#526a7e;font-size:14px}strong{color:#006c60}#score{font-size:25px;font-weight:700;letter-spacing:-.6px}#bar{height:10px;border-radius:6px;display:flex;overflow:hidden;margin:10px 0}#key{font-size:13px;margin-bottom:22px}.factor{font-size:14px;margin:9px 0}.line{height:5px;border-radius:4px;margin-top:3px}#result{margin-top:12px}footer{padding:20px 0 30px}a{color:#006c60}#reset{font-size:13px;border:none;text-decoration:underline;color:#406074}
+@media(max-width:760px){.grid{grid-template-columns:1fr}article{padding:16px}main{padding:0 14px}button{padding:10px}}
+</style>
+<header><div><b>AccessGuard &nbsp; / &nbsp; Revue des accès</b><span>Démonstration hors ligne · Données synthétiques</span></div></header>
+<main><h1>Quel niveau de risque retiendriez-vous ?</h1>
+<p>Examinez une demande, consultez les raisons du score et comparez votre décision à la référence du jeu de test.</p>
+<nav aria-label="Demandes"></nav>
+<div class="grid"><article><h2 id="title"></h2><dl></dl></article>
+<article><h2>Estimation XGBoost</h2><div class="row" id="score"></div><div id="bar"></div><div id="key" class="row"></div>
+<b>Les quatre principaux facteurs</b><div id="factors"></div>
+<small>Les valeurs SHAP indiquent la contribution au score brut de la classe prédite. Un signe négatif réduit ce score. Ce ne sont pas des pourcentages.</small></article></div>
+<article><div class="row"><h2>Votre classement</h2><button id="reset">Réinitialiser</button></div><div class="actions"></div><div id="result" role="status"></div></article>
+<footer>Mehdi Benguiza · <a href="https://github.com/mehdbenguiza/gestion-habilitations-ia">Code du projet</a> · Quatre exemples précalculés, dont une erreur du modèle. Les choix restent en mémoire jusqu’à la fermeture de la page. Aucune habilitation réelle n’est modifiée.</footer></main>
+<script>
+const cases=__CASES__;
+const q=s=>document.querySelector(s),names={BASE:'Standard',SENSITIVE:'Sensible',CRITICAL:'Critique'},colors={BASE:'#00766b',SENSITIVE:'#995600',CRITICAL:'#b32e47'};
+const labels={team:'Équipe',role:'Rôle',application:'Application',environment:'Environnement',access_type:'Accès',resource:'Ressource',user_seniority:'Expérience',request_reason:'Motif',manager_approval_status:'Accord du responsable',is_production:'Production',is_personal_data:'Ressource protégée',is_critical_env:'Environnement critique',is_critical_app:'Application critique',is_urgent:'Urgence'};
+const fmt=n=>n.toLocaleString('fr-FR',{maximumFractionDigits:3}),esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),long=v=>({READ:'Lecture',FULL_ACCESS:'Accès complet',none:'Non renseigné',approved:'Approuvé',PRD:'Production',deploiement_version:'Déploiement de version',incident_production_bloquant:'Incident bloquant en production'}[v]||v.replaceAll('_',' '));
+let current=0,choices=[];
+function render(){
+ const c=cases[current],p=c.prediction;
+ q('nav').innerHTML=cases.map((item,i)=>'<button aria-pressed="'+(i===current)+'" onclick="current='+i+';render()">0'+(i+1)+' · '+esc(item.fields.application)+(choices[i]?' ✓':'')+'</button>').join('');
+ q('#title').textContent='Demande 0'+(current+1);
+ q('dl').innerHTML=Object.entries(c.fields).map(([k,v])=>'<div><dt>'+labels[k]+'</dt><dd>'+esc(long(v))+'</dd></div>').join('');
+ q('#score').style.color=colors[p];q('#score').innerHTML='<span>'+names[p]+'</span>'+fmt(c.scores[p])+' %';
+ q('#bar').innerHTML=Object.keys(names).map(k=>'<div style="background:'+colors[k]+';flex:'+c.scores[k]+'"></div>').join('');
+ q('#key').innerHTML=Object.keys(names).map(k=>'<span style="color:'+colors[k]+'">'+names[k]+' '+fmt(c.scores[k])+' %</span>').join('');
+ q('#factors').innerHTML=c.factors.map(([k,v])=>'<div class="factor"><div class="row">'+esc(labels[k.replace('_encoded','')]||k)+'<b>'+(v>0?'+':'')+fmt(v)+'</b></div><div class="line" style="background:'+(v<0?'#b32e47':'#15768a')+';width:'+Math.abs(v/c.factors[0][1])*100+'%"></div></div>').join('');
+ q('.actions').innerHTML=Object.entries(names).map(([k,v])=>'<button data-level="'+k+'" aria-pressed="'+(choices[current]===k)+'">'+v+'</button>').join('');
+ q('#result').textContent=choices[current]?'Référence synthétique — '+names[c.expected]+'. '+(choices[current]===c.expected?'Votre classement correspond à la référence.':'Votre classement diffère de la référence.')+(p!==c.expected?' Le modèle a sous-estimé le risque de cette demande.':' Le modèle a retrouvé la classe de référence.'):'';
+}
+q('.actions').onclick=e=>{if(e.target.dataset.level){choices[current]=e.target.dataset.level;render();q('button[data-level="'+choices[current]+'"]').focus()}};
+q('#reset').onclick=()=>{choices=[];current=0;render()};render();
+</script></html>

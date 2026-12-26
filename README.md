@@ -7,6 +7,10 @@ Application web qui classe les demandes d'accès informatique d'une banque selon
 
 > **In English:** a full-stack app (FastAPI, React) that scores IT access requests with XGBoost, flags unusual behaviour with Isolation Forest and explains each decision with SHAP. All data is synthetic.
 
+## Démonstration hors ligne
+
+[Télécharger la démo HTML](docs/demo/index.html?raw=1) et ouvrir le fichier dans un navigateur. Classez quatre demandes et comparez vos décisions aux étiquettes synthétiques. Le quatrième cas montre une erreur du modèle. Les prédictions et les explications SHAP sont précalculées. Aucun compte, serveur ou accès à la banque n’est nécessaire.
+
 ## Ce que fait l'application
 
 - **Classe chaque demande** en trois niveaux : `BASE`, `SENSITIVE` ou `CRITICAL`.
@@ -38,46 +42,41 @@ Classifieur XGBoost, mesuré sur 1 049 demandes mises de côté pour le test (20
 
 | Mesure | Valeur |
 |---|---|
-| Exactitude | **88,75 %** |
-| F1 macro | **87,54 %** |
-| AUC macro | **0,975** |
-| Validation croisée (5 plis) | **90,10 %** (± 0,84) |
-| Rappel sur `CRITICAL` | **88,24 %** |
+| Exactitude | **88,27 %** |
+| F1 macro | **86,98 %** |
+| AUC macro | **0,9775** |
+| Validation croisée (5 plis) | **88,36 %** (± 1,07) |
+| Rappel sur `CRITICAL` | **83,61 %** |
 
 | Matrice de confusion | Courbes ROC |
 |---|---|
 | ![Matrice de confusion](docs/results/confusion_matrix.png) | ![Courbes ROC](docs/results/roc_curve.png) |
 
-Une seule demande `CRITICAL` sur 238 est classée `BASE`. La plupart des erreurs concernent la classe intermédiaire, `SENSITIVE`.
+Sur 238 demandes critiques, 199 sont classées critiques, 34 sensibles et 5 standard. Une revue humaine reste nécessaire.
 
 **Variables les plus influentes**
 
 ![Importance SHAP](docs/results/shap_importance.png)
 
-**Comparaison de cinq algorithmes**
+Les neuf champs utilisés par le modèle définissent les groupes. Toutes les lignes d’un groupe restent du même côté de la séparation. Les cinq plis de validation croisée sont construits exclusivement sur les 4 193 lignes d’entraînement. Les encodeurs sont ajustés dans chaque pli.
 
-| Modèle | Exactitude | F1 macro | Validation croisée |
-|---|---|---|---|
-| Gradient Boosting | 89,04 % | 87,64 % | 89,83 % |
-| **XGBoost (retenu)** | 88,75 % | 87,54 % | **90,10 %** |
-| Random Forest | 85,03 % | 83,98 % | 85,25 % |
-| Arbre de décision | 81,79 % | 81,04 % | 83,33 % |
-| Réseau de neurones (MLP) | 78,65 % | 76,66 % | 81,53 % |
-
-XGBoost et Gradient Boosting sont presque à égalité. XGBoost a été retenu pour sa meilleure validation croisée et son inférence plus rapide. Détails dans le [rapport de comparaison](Backend/reports/model_comparison_report.md).
+[Comparaison des cinq modèles](Backend/reports/model_comparison_report.md) · [Détail des mesures](docs/results/metrics.json) · [Audit et limites](docs/audit.md)
 
 Pour refaire les mesures et les graphiques :
 
 ```bash
 cd Backend
 python scripts/evaluate_model.py
+python scripts/compare_models.py
+python -m scripts.evaluate_fusion
+python -m scripts.export_demo
 ```
 
 ## Limites
 
 - **Données synthétiques.** Les 5 242 demandes et les 250 employés ont été générés, car les données réelles de la banque sont confidentielles. Ces résultats ne prédisent pas les performances en production.
-- **Doublons.** 118 demandes de test ont un double exact dans l'entraînement. Sans elles, l'exactitude est de 87,8 %.
-- **Fusion non évaluée ici.** Le réseau de fusion est pré-entraîné sur des exemples simulés. Les chiffres ci-dessus concernent XGBoost seul.
+- **Doublons.** Aucun vecteur de test identique à un vecteur d’entraînement. Ce protocole ne garantit pas la généralisation à de nouveaux employés.
+- **Fusion.** Le [contrôle du MLP](docs/results/fusion_simulation.json) utilise des entrées synthétiques dérivées de la classe cible. Il ne mesure pas le système complet.
 - **Analyse de texte simple.** La justification est notée par mots-clés, sans modèle de langue.
 
 ## Technologies
@@ -91,6 +90,8 @@ python scripts/evaluate_model.py
 | DevOps | Docker, Docker Compose, GitHub Actions |
 
 ## Lancer le projet
+
+Le frontend utilise `http://127.0.0.1:8000` en développement et le proxy Nginx `/api` en production. Pour un autre hébergement, définir `VITE_API_URL` lors de la compilation. Cette URL est publique.
 
 ### Avec Docker
 
