@@ -1,21 +1,21 @@
 # Rapport de Comparaison des Modèles ML
 **Projet** : Gestion Intelligente des Habilitations — PFE BIAT  
-**Date** : 31/05/2026 à 19:47  
+**Date** : 26/12/2026 à 22:19
 **Dataset** : 5242 tickets d'entraînement  
 
 ---
 
 ## Résumé Exécutif
 
-Cinq algorithmes de Machine Learning ont été évalués sur un jeu de données de **5242 tickets d'habilitation bancaire** (Split 80/20, Validation Croisée 5-Fold).
+Cinq algorithmes de Machine Learning ont été évalués sur un jeu de données de **5242 tickets d'habilitation bancaire** (groupes disjoints, 1049 demandes de test, validation croisée sur les données d’entraînement).
 
 **Le modèle le plus performant est : 🏆 Gradient Boosting**
 
 | Métrique | Résultat |
 |---|---|
-| Accuracy | **89.04%** |
-| F1-Score Macro | **87.64%** |
-| Validation Croisée 5-Fold | **89.83%** |
+| Accuracy | **89.13%** |
+| F1-Score Macro | **88.01%** |
+| Validation Croisée 5-Fold | **88.7%** |
 
 ---
 
@@ -23,11 +23,11 @@ Cinq algorithmes de Machine Learning ont été évalués sur un jeu de données 
 
 | Rang | Modèle | Accuracy | F1 Macro | F1 Weighted | Précision | Rappel | CV 5-Fold | Train (s) | Inférence (ms) |
 |:---:|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| 1 | 🥇 **Gradient Boosting** | 89.04% | 87.64% | 89.02% | 87.76% | 87.53% | 89.83% (±0.73%) | 2.207s | 13.42ms |
-| 2 | 🥈 **XGBoost** | 88.75% | 87.54% | 88.77% | 87.71% | 87.39% | 90.1% (±0.84%) | 2.406s | 8.98ms |
-| 3 | 🥉 **Random Forest (v2.0)** | 85.03% | 83.98% | 85.12% | 84.42% | 83.64% | 85.25% (±1.49%) | 0.388s | 18.11ms |
-| 4 |    **Decision Tree** | 81.79% | 81.04% | 82.08% | 80.9% | 81.46% | 83.33% (±0.98%) | 0.016s | 1.89ms |
-| 5 |    **Réseau de Neurones (MLP)** | 78.65% | 76.66% | 78.46% | 77.93% | 75.7% | 81.53% (±1.6%) | 0.97s | 2.42ms |
+| 1 | 🥇 **Gradient Boosting** | 89.13% | 88.01% | 89.15% | 88.8% | 87.4% | 88.7% (±0.82%) | 5.861s | 19.03ms |
+| 2 | 🥈 **XGBoost** | 88.27% | 86.98% | 88.31% | 87.65% | 86.5% | 88.36% (±1.07%) | 1.087s | 14.74ms |
+| 3 | 🥉 **Random Forest (v2.0)** | 84.84% | 83.59% | 84.95% | 84.9% | 82.82% | 84.0% (±1.26%) | 1.118s | 59.81ms |
+| 4 |    **Réseau de Neurones (MLP)** | 82.17% | 80.91% | 82.25% | 82.13% | 80.05% | 79.94% (±1.28%) | 3.462s | 5.33ms |
+| 5 |    **Decision Tree** | 81.12% | 79.67% | 81.17% | 79.2% | 80.23% | 80.04% (±1.74%) | 0.036s | 2.16ms |
 
 ---
 
@@ -35,55 +35,14 @@ Cinq algorithmes de Machine Learning ont été évalués sur un jeu de données 
 
 | Classe | Précision | Rappel | F1-Score | Support |
 |---|:---:|:---:|:---:|:---:|
-| **BASE** | 93.57% | 94.29% | 93.93% | 525 |
-| **CRITICAL** | 89.36% | 88.24% | 88.79% | 238 |
-| **SENSITIVE** | 80.35% | 80.07% | 80.21% | 286 |
-| **Avg Weighted** | 89.01% | 89.04% | 89.02% | 1049 |
+| **BASE** | 92.21% | 94.67% | 93.42% | 525 |
+| **CRITICAL** | 94.88% | 85.71% | 90.07% | 238 |
+| **SENSITIVE** | 79.32% | 81.82% | 80.55% | 286 |
+| **Avg Weighted** | 89.30% | 89.13% | 89.15% | 1049 |
 
 ---
 
-## Analyse & Justification du Choix
-
-### Decision Tree — Rang #4
-
-**Points forts** : Interprétable, très rapide.  
-**Points faibles** : Sujet au sur-apprentissage (overfitting), performances limitées sur des données complexes.  
-**Rôle dans cette étude** : Modèle de base (baseline) servant de référence.
-
-### Random Forest (v2.0) — Rang #3
-
-**Points forts** : Robuste, insensible au bruit, gère bien les données déséquilibrées.  
-**Points faibles** : Plus lent en inférence, moins précis que le Boosting.  
-**Rôle dans cette étude** : Modèle actuel de production (v2.0), très fiable.
-
-### Gradient Boosting — Rang #1
-
-**Points forts** : Apprentissage séquentiel qui corrige ses propres erreurs, très précis.  
-**Points faibles** : Lent à entraîner, sensible au learning_rate.  
-**Rôle dans cette étude** : Challenger du Random Forest.
-
-### XGBoost — Rang #2
-
-**Points forts** : Régularisation intégrée (évite l'overfitting), très rapide, champion des compétitions Kaggle.  
-**Points faibles** : Nombreux hyperparamètres à régler.  
-**Rôle dans cette étude** : Candidat principal pour la V3.0.
-
-### Réseau de Neurones (MLP) — Rang #5
-
-**Points forts** : Capture des relations très complexes et non-linéaires.  
-**Points faibles** : Nécessite beaucoup de données, temps d'entraînement élevé, résultats souvent inférieurs aux Boosting sur des données tabulaires.  
-**Rôle dans cette étude** : Alternative Deep Learning.
-
+Le classement par F1 macro est descriptif. Le test ne sert pas à ajuster les paramètres. Les données sont synthétiques et ces résultats ne mesurent pas le moteur de fusion.
 ---
 
-## Recommandation Finale
-
-> 🏆 **Modèle recommandé pour la V3.0 : Gradient Boosting**
-
-Sur la base de l'évaluation objective des 5 modèles, **Gradient Boosting** obtient les meilleurs résultats avec un F1-Score Macro de **87.64%** et une Accuracy de **89.04%**, confirmée par une Validation Croisée 5-Fold à **89.83%**.
-
-Ce modèle sera intégré au moteur hybride (ML + Règles Métier) de la plateforme de Gestion des Habilitations BIAT, remplaçant le Random Forest (v2.0) pour offrir une classification plus robuste et des faux positifs réduits sur les tickets de niveau CRITIQUE.
-
----
-
-*Rapport généré automatiquement le 31/05/2026 à 19:47 par le script `compare_models.py`*
+*Rapport généré automatiquement le 26/12/2026 à 22:19 par le script `compare_models.py`*

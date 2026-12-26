@@ -46,7 +46,6 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
 from sklearn.neural_network import MLPClassifier
-from sklearn.model_selection import train_test_split, cross_val_score, StratifiedKFold
 from sklearn.metrics import (
     classification_report, accuracy_score, f1_score,
     precision_score, recall_score, confusion_matrix
@@ -61,7 +60,7 @@ except ImportError:
     print("⚠️  XGBoost non installé. Installation : pip install xgboost")
     print("    (Le script continuera sans XGBoost)")
 
-from app.services.feature_extractor import FeatureExtractor
+from scripts.grouped_evaluation import cv_accuracy, evaluation_sets
 
 # ═══════════════════════════════════════════════════════════════════════════
 # CONFIG
@@ -101,9 +100,6 @@ print(df["label"].value_counts().to_string(header=False))
 # ═══════════════════════════════════════════════════════════════════════════
 
 print("\n🔧 Préparation des features avec ton FeatureExtractor...")
-extractor = FeatureExtractor()
-extractor.fit(df)
-X = extractor.transform(df)
 y = df["label"]
 
 # Encodage numérique des labels pour XGBoost et MLP
@@ -111,12 +107,7 @@ from sklearn.preprocessing import LabelEncoder
 le_label = LabelEncoder()
 y_encoded = le_label.fit_transform(y)
 
-print(f"   ✅ {X.shape[1]} features extraites")
-
-# Split Train/Test (même split pour tous les modèles = comparaison équitable)
-X_train, X_test, y_train, y_test = train_test_split(
-    X, y_encoded, test_size=0.2, random_state=42, stratify=y_encoded
-)
+(X_train, X_test, y_train, y_test), folds = evaluation_sets(df, y_encoded)
 print(f"   ✅ Train : {len(X_train)} | Test : {len(X_test)}")
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -162,7 +153,6 @@ if XGBOOST_AVAILABLE:
         max_depth=6,
         subsample=0.8,
         colsample_bytree=0.8,
-        use_label_encoder=False,
         eval_metric="mlogloss",
         num_class=n_classes,
         random_state=42,
@@ -178,7 +168,7 @@ print("  ENTRAÎNEMENT ET ÉVALUATION")
 print(f"{SEPARATOR}")
 
 results = []
-cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+
 
 for model_name, model in models.items():
     print(f"\n🤖 [{model_name}]")
@@ -201,8 +191,8 @@ for model_name, model in models.items():
     precision   = round(precision_score(y_test, y_pred, average="macro") * 100, 2)
     recall      = round(recall_score(y_test, y_pred, average="macro") * 100, 2)
 
-    # Cross-Validation 5-Fold sur tout le dataset
-    cv_scores = cross_val_score(model, X, y_encoded, cv=cv, scoring="accuracy")
+    # Cross-Validation 5-Fold sur le jeu d’entraînement
+    cv_scores = cv_accuracy(model, folds)
     cv_mean   = round(cv_scores.mean() * 100, 2)
     cv_std    = round(cv_scores.std() * 100, 2)
 
@@ -278,14 +268,14 @@ for r in results:
 with open(report_path, "w", encoding="utf-8") as f:
     f.write("# Rapport de Comparaison des Modèles ML\n")
     f.write(f"**Projet** : Gestion Intelligente des Habilitations — PFE BIAT  \n")
-    f.write(f"**Date** : {datetime.now().strftime('%d/%m/%Y à %H:%M')}  \n")
+    f.write(f"**Date** : {datetime.now().strftime('%d/%m/%Y à %H:%M')}\n")
     f.write(f"**Dataset** : {len(df)} tickets d'entraînement  \n\n")
     f.write("---\n\n")
 
     # ── Résumé exécutif ─────────────────────────────────────────────────────
     f.write("## Résumé Exécutif\n\n")
     f.write(f"Cinq algorithmes de Machine Learning ont été évalués sur un jeu de données ")
-    f.write(f"de **{len(df)} tickets d'habilitation bancaire** (Split 80/20, Validation Croisée 5-Fold).\n\n")
+    f.write(f"de **{len(df)} tickets d'habilitation bancaire** (groupes disjoints, {len(X_test)} demandes de test, validation croisée sur les données d’entraînement).\n\n")
     f.write(f"**Le modèle le plus performant est : 🏆 {winner}**\n\n")
     f.write(f"| Métrique | Résultat |\n")
     f.write(f"|---|---|\n")
@@ -334,67 +324,9 @@ with open(report_path, "w", encoding="utf-8") as f:
 
     f.write("\n---\n\n")
 
-    # ── Analyse & Recommandation ─────────────────────────────────────────────
-    f.write("## Analyse & Justification du Choix\n\n")
+    f.write("Le classement par F1 macro est descriptif. Le test ne sert pas à ajuster les paramètres. "
+            "Les données sont synthétiques et ces résultats ne mesurent pas le moteur de fusion.\n")
 
-    analyses = {
-        "Decision Tree": (
-            "**Points forts** : Interprétable, très rapide.  \n"
-            "**Points faibles** : Sujet au sur-apprentissage (overfitting), "
-            "performances limitées sur des données complexes.  \n"
-            "**Rôle dans cette étude** : Modèle de base (baseline) servant de référence."
-        ),
-        "Random Forest (v2.0)": (
-            "**Points forts** : Robuste, insensible au bruit, gère bien les données déséquilibrées.  \n"
-            "**Points faibles** : Plus lent en inférence, moins précis que le Boosting.  \n"
-            "**Rôle dans cette étude** : Modèle actuel de production (v2.0), très fiable."
-        ),
-        "Gradient Boosting": (
-            "**Points forts** : Apprentissage séquentiel qui corrige ses propres erreurs, très précis.  \n"
-            "**Points faibles** : Lent à entraîner, sensible au learning_rate.  \n"
-            "**Rôle dans cette étude** : Challenger du Random Forest."
-        ),
-        "XGBoost": (
-            "**Points forts** : Régularisation intégrée (évite l'overfitting), très rapide, "
-            "champion des compétitions Kaggle.  \n"
-            "**Points faibles** : Nombreux hyperparamètres à régler.  \n"
-            "**Rôle dans cette étude** : Candidat principal pour la V3.0."
-        ),
-        "Réseau de Neurones (MLP)": (
-            "**Points forts** : Capture des relations très complexes et non-linéaires.  \n"
-            "**Points faibles** : Nécessite beaucoup de données, temps d'entraînement élevé, "
-            "résultats souvent inférieurs aux Boosting sur des données tabulaires.  \n"
-            "**Rôle dans cette étude** : Alternative Deep Learning."
-        ),
-    }
-
-    for model_name, analysis in analyses.items():
-        if model_name in df_results["Modèle"].values or model_name.split(" (")[0] in [r["Modèle"].split(" (")[0] for r in results]:
-            row_data = df_results[df_results["Modèle"] == model_name]
-            if row_data.empty:
-                continue
-            rank = df_sorted[df_sorted["Modèle"] == model_name].index.tolist()
-            rank_str = f"Rang #{rank[0]}" if rank else ""
-            f.write(f"### {model_name} — {rank_str}\n\n")
-            f.write(analysis + "\n\n")
-
-    f.write("---\n\n")
-
-    # ── Recommandation finale ─────────────────────────────────────────────────
-    f.write("## Recommandation Finale\n\n")
-    f.write(f"> 🏆 **Modèle recommandé pour la V3.0 : {winner}**\n\n")
-    f.write(
-        f"Sur la base de l'évaluation objective des 5 modèles, **{winner}** "
-        f"obtient les meilleurs résultats avec un F1-Score Macro de **{winner_f1}%** "
-        f"et une Accuracy de **{winner_acc}%**, confirmée par une Validation Croisée 5-Fold "
-        f"à **{winner_cv}%**.\n\n"
-    )
-    f.write(
-        "Ce modèle sera intégré au moteur hybride (ML + Règles Métier) de la plateforme "
-        "de Gestion des Habilitations BIAT, remplaçant le Random Forest (v2.0) "
-        "pour offrir une classification plus robuste et des faux positifs réduits "
-        "sur les tickets de niveau CRITIQUE.\n\n"
-    )
     f.write("---\n\n")
     f.write(f"*Rapport généré automatiquement le {datetime.now().strftime('%d/%m/%Y à %H:%M')} "
             f"par le script `compare_models.py`*\n")

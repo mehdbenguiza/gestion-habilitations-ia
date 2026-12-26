@@ -1,0 +1,30 @@
+{
+  "scope": "MLP only, label-conditioned simulation, not end-to-end",
+  "train_seed": 42,
+  "test_seed": 43,
+  "test_size": 3000,
+  "accuracy": 1.0,
+  "macro_f1": 1.0,
+  "classes": [
+    "BASE",
+    "SENSITIVE",
+    "CRITICAL"
+  ],
+  "rows_true_cols_pred": [
+    [
+      1049,
+      0,
+      0
+    ],
+    [
+      0,
+      1220,
+      0
+    ],
+    [
+      0,
+      0,
+      731
+    ]
+  ]
+}

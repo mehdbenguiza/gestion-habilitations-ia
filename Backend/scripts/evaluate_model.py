@@ -31,13 +31,12 @@ import shap
 from sklearn.metrics import (
     accuracy_score, auc, classification_report, confusion_matrix, f1_score, roc_curve,
 )
-from sklearn.model_selection import StratifiedKFold, cross_val_score, train_test_split
 from xgboost import XGBClassifier
 
 BACKEND_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.append(BACKEND_DIR)
 
-from app.services.feature_extractor import FeatureExtractor  # noqa: E402
+from scripts.grouped_evaluation import cv_accuracy, evaluation_sets  # noqa: E402
 
 CSV_PATH = os.path.join(BACKEND_DIR, "data", "training_dataset.csv")
 OUT_DIR = os.path.join(os.path.dirname(BACKEND_DIR), "docs", "results")
@@ -109,12 +108,7 @@ def main():
     os.makedirs(OUT_DIR, exist_ok=True)
     df = pd.read_csv(CSV_PATH)
     y = df["label"].map({name: k for k, name in enumerate(CLASSES)}).to_numpy()
-    extractor = FeatureExtractor()
-    extractor.fit(df)
-    X = extractor.transform(df)
-
-    X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=0.2, random_state=SEED, stratify=y)
+    (X_train, X_test, y_train, y_test), folds = evaluation_sets(df, y)
     model = build_model().fit(X_train, y_train)
     proba = model.predict_proba(X_test)
     pred = proba.argmax(axis=1)
@@ -123,21 +117,17 @@ def main():
     plot_confusion(cm)
     auc_scores = plot_roc(y_test, proba)
     top = plot_shap(model, X_test)
-    folds = StratifiedKFold(n_splits=5, shuffle=True, random_state=SEED)
-    cv = cross_val_score(build_model(), X, y, cv=folds, scoring="accuracy")
-    # Les données générées contiennent des demandes identiques : on mesure aussi
-    # l'exactitude sans celles qui ont un double dans le jeu d'entraînement.
-    seen = set(map(tuple, X_train.to_numpy()))
-    unseen = np.array([tuple(row) not in seen for row in X_test.to_numpy()])
+    cv = cv_accuracy(build_model(), folds)
     per_class = classification_report(y_test, pred, target_names=CLASSES, output_dict=True)
 
+    seen = set(map(tuple, X_train.to_numpy()))
     metrics = {
         "dataset": "synthetic",
         "train_size": len(y_train),
         "test_size": len(y_test),
         "accuracy": round(accuracy_score(y_test, pred), 4),
-        "accuracy_without_duplicates": round(accuracy_score(y_test[unseen], pred[unseen]), 4),
-        "test_duplicates_in_train": int((~unseen).sum()),
+        "split": "stratified groups by nine inputs, CV on training only",
+        "test_duplicates_in_train": sum(tuple(row) in seen for row in X_test.to_numpy()),
         "f1_macro": round(f1_score(y_test, pred, average="macro"), 4),
         "auc_macro": round(float(np.mean(list(auc_scores.values()))), 4),
         "cv_5_fold_accuracy": {"mean": round(cv.mean(), 4), "std": round(cv.std(), 4)},

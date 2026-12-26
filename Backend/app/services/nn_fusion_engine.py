@@ -89,7 +89,7 @@ class NNFusionEngine:
         print("INFO: NN Fusion Engine  pr-entranement sur donnes synthtiques...")
         self._pretrain()
 
-    def _pretrain(self):
+    def _pretrain(self, *, persist=True):
         """Pré-entraîne le MLP sur un historique massif simulé (15000 tickets)."""
         from sklearn.neural_network import MLPClassifier
         from sklearn.preprocessing import StandardScaler
@@ -112,17 +112,20 @@ class NNFusionEngine:
         self._loaded = True
         self._mode   = "NN"
 
+        if not persist:
+            return
+
         # Sauvegarder pour les prochains démarrages
         os.makedirs(os.path.dirname(MODEL_PATH), exist_ok=True)
         joblib.dump({"model": self._model, "scaler": self._scaler}, MODEL_PATH)
         print(f"INFO: NN Fusion Engine pre-entraine et sauvegarde ({len(y)} exemples).")
 
-    def _generate_synthetic_data(self, n: int = 15000):
+    def _generate_synthetic_data(self, n: int = 15000, *, seed: int = 42):
         """
         Génère des exemples synthétiques simulant un historique ITSM massif.
         Chaque exemple représente un contexte de fusion réaliste.
         """
-        rng = np.random.default_rng(42)
+        rng = np.random.default_rng(seed)
         X, y = [], []
 
         for _ in range(n):

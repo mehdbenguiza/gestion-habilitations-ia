@@ -2,24 +2,24 @@
   "dataset": "synthetic",
   "train_size": 4193,
   "test_size": 1049,
-  "accuracy": 0.8875,
-  "accuracy_without_duplicates": 0.8776,
-  "test_duplicates_in_train": 118,
-  "f1_macro": 0.8754,
-  "auc_macro": 0.9746,
+  "accuracy": 0.8827,
+  "split": "stratified groups by nine inputs, CV on training only",
+  "test_duplicates_in_train": 0,
+  "f1_macro": 0.8698,
+  "auc_macro": 0.9775,
   "cv_5_fold_accuracy": {
-    "mean": 0.901,
-    "std": 0.0084
+    "mean": 0.8836,
+    "std": 0.0107
   },
   "auc_per_class": {
-    "BASE": 0.9869,
-    "CRITICAL": 0.9864,
-    "SENSITIVE": 0.9506
+    "BASE": 0.9876,
+    "CRITICAL": 0.9913,
+    "SENSITIVE": 0.9535
   },
   "recall_per_class": {
-    "BASE": 0.9352,
-    "CRITICAL": 0.8824,
-    "SENSITIVE": 0.8042
+    "BASE": 0.9371,
+    "CRITICAL": 0.8361,
+    "SENSITIVE": 0.8217
   },
   "confusion_matrix": {
     "classes": [
@@ -29,32 +29,32 @@
     ],
     "rows_true_cols_pred": [
       [
-        491,
-        0,
+        492,
+        1,
+        32
+      ],
+      [
+        5,
+        199,
         34
       ],
       [
-        1,
-        210,
-        27
-      ],
-      [
-        35,
-        21,
-        230
+        36,
+        15,
+        235
       ]
     ]
   },
   "top_features": {
-    "is_critical_env": 0.5951,
-    "resource_encoded": 0.5948,
-    "is_production": 0.5086,
-    "team_encoded": 0.4886,
-    "is_critical_app": 0.4729,
-    "access_type_encoded": 0.4729,
-    "manager_approval_status_encoded": 0.3663,
-    "is_urgent": 0.3528,
-    "application_encoded": 0.299,
-    "is_personal_data": 0.2748
+    "resource_encoded": 0.5786,
+    "is_critical_env": 0.5472,
+    "is_production": 0.5394,
+    "team_encoded": 0.4937,
+    "is_critical_app": 0.4873,
+    "access_type_encoded": 0.4722,
+    "manager_approval_status_encoded": 0.3645,
+    "is_urgent": 0.3511,
+    "application_encoded": 0.2942,
+    "is_personal_data": 0.2649
   }
 }
